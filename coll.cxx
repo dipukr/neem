@@ -726,14 +726,13 @@ bool Map<K, V>::notEmpty() const
 	return !empty();
 }
 
-class file_reader
+class FileReader
 {
 	FILE *stream = nullptr;
 	size_t size = 0;
-
 public:
-	file_reader(const char *file);
-	~file_reader();
+	FileReader(const char *file);
+	~FileReader();
 
 	void seek(U64 loc);
 	U64 file_size();
@@ -756,7 +755,7 @@ public:
 	void read(char *dest, size_t sz);	
 };
 
-file_reader::file_reader(const char *file)
+FileReader::FileReader(const char *file)
 {
 	stream = fopen(file, "rb");
 	assert(stream !=  nullptr);
@@ -765,23 +764,23 @@ file_reader::file_reader(const char *file)
 	fseek(stream, 0, SEEK_SET);
 }
 
-file_reader::~file_reader()
+FileReader::~FileReader()
 {
 	fclose(stream);
 }
 
-void file_reader::read(S8  &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(U8  &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(S16 &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(U16 &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(S32 &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(U32 &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(S64 &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(U64 &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(F32 &v) {read((char*) &v, sizeof(v));}
-void file_reader::read(F64 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(S8  &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(U8  &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(S16 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(U16 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(S32 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(U32 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(S64 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(U64 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(F32 &v) {read((char*) &v, sizeof(v));}
+void FileReader::read(F64 &v) {read((char*) &v, sizeof(v));}
 
-void file_reader::read(value &v)
+void FileReader::read(value &v)
 {
 	read(v.type);
 	switch (v.type) {
@@ -794,7 +793,7 @@ void file_reader::read(value &v)
 	}
 }
 
-void file_reader::read(text* &v)
+void FileReader::read(text* &v)
 {
 	char str[1024];
 	U32 len(0);
@@ -805,7 +804,7 @@ void file_reader::read(text* &v)
 	v = new text(str);
 }
 
-void file_reader::read(code* &v)
+void FileReader::read(code* &v)
 {
 	v = (code*) malloc(sizeof(code));
 	v->is_native = 0;
@@ -824,24 +823,24 @@ void FileReader::read(Class* &v)
 	read(v->data_count);
 }
 
-void file_reader::read(char *dest, U64 sz) 
+void FileReader::read(char *dest, U64 sz) 
 {
 	U64 rd = fread(dest, sz, 1, stream);
 	assert(rd == 1);
 }
 
-void file_reader::seek(U64 pos)
+void FileReader::seek(U64 pos)
 {
 	assert(pos < size);
 	fseek(stream, pos, SEEK_SET);
 }
 
-int file_reader::file_size()
+int FileReader::file_size()
 {
 	return size;
 }
 
-void file_reader::close()
+void FileReader::close()
 {
 	fclose(stream);
 }
